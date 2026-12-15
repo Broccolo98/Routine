@@ -2,7 +2,8 @@
 // events or tasks, and below it the list of the selected day.
 import { useState } from 'react'
 import { WEEKDAYS, monthGrid, formatMonth, formatLong, todayISO, fromISO } from '../dates.js'
-import { exportToCalendar } from '../ics.js'
+import { taskAsReminderItem } from '../reminders.js'
+import ReminderButton from '../components/ReminderButton.jsx'
 import EventForm from '../components/EventForm.jsx'
 
 const NO_AREA_COLOR = '#64748b'
@@ -73,10 +74,6 @@ export default function CalendarPage({ data, actions, onOpenProject }) {
     }
   }
 
-  function exportEvent(event) {
-    exportToCalendar(event, areaById[event.areaId]?.name)
-  }
-
   return (
     <div>
       <header className="page-header calendar-header">
@@ -143,14 +140,7 @@ export default function CalendarPage({ data, actions, onOpenProject }) {
                       {item.event.reminder != null && ' · 🔔'}
                     </span>
                   </button>
-                  <button
-                    className="agenda-export"
-                    aria-label="Aggiungi al calendario del telefono"
-                    title="Aggiungi al calendario del telefono"
-                    onClick={() => exportEvent(item.event)}
-                  >
-                    📲
-                  </button>
+                  <ReminderButton item={item.event} areaName={item.area?.name} />
                 </li>
               ) : (
                 <li
@@ -170,6 +160,9 @@ export default function CalendarPage({ data, actions, onOpenProject }) {
                       Compito · {item.area?.icon} {item.project.name}
                     </span>
                   </button>
+                  {!item.task.done && (
+                    <ReminderButton item={taskAsReminderItem(item.task)} areaName={item.area?.name} />
+                  )}
                 </li>
               ),
             )}
@@ -184,7 +177,7 @@ export default function CalendarPage({ data, actions, onOpenProject }) {
           areas={data.areas}
           onSave={saveEvent}
           onDelete={deleteEvent}
-          onExport={(values) => exportEvent({ ...eventForm, ...values })}
+          areaName={(id) => areaById[id]?.name}
           onCancel={() => setEventForm(null)}
         />
       )}

@@ -57,16 +57,10 @@ export function buildICS(event, areaName) {
   return lines.join('\r\n')
 }
 
-// Opens the .ics file. On iPhone, Safari shows "Aggiungi al calendario";
-// on computers the file is downloaded and opens in the calendar app.
+// Downloads the .ics file; computers open it in their calendar app.
+// (iPhones use the Reminders shortcut instead: see reminders.js.)
 export function exportToCalendar(event, areaName) {
   const ics = buildICS(event, areaName)
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-  if (isIOS) {
-    window.location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics)
-    return
-  }
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
   const link = document.createElement('a')
   link.href = url

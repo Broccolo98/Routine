@@ -1,5 +1,7 @@
 // Pop-up window to create or edit a calendar event ("impegno").
 import { useState } from 'react'
+import ReminderButton from './ReminderButton.jsx'
+import { isApple } from '../reminders.js'
 
 // Reminder choices, in minutes before the start.
 // All-day events have no start time, so their reminders count from midnight
@@ -18,7 +20,7 @@ const ALL_DAY_REMINDERS = [
   { value: 900, label: 'Il giorno prima alle 9:00' },
 ]
 
-export default function EventForm({ event, defaultDate, areas, onSave, onDelete, onExport, onCancel }) {
+export default function EventForm({ event, defaultDate, areas, areaName, onSave, onDelete, onCancel }) {
   const [title, setTitle] = useState(event?.title ?? '')
   const [date, setDate] = useState(event?.date ?? defaultDate)
   const [allDay, setAllDay] = useState(event ? !event.startTime : false)
@@ -124,9 +126,12 @@ export default function EventForm({ event, defaultDate, areas, onSave, onDelete,
         </label>
 
         {event && (
-          <button type="button" className="btn-secondary" onClick={() => onExport(values())}>
-            📲 Aggiungi al calendario del telefono
-          </button>
+          <ReminderButton
+            item={{ ...event, ...values() }}
+            areaName={areaName(areaId)}
+            className="btn-secondary"
+            label={isApple() ? '🔔 Aggiungi a Promemoria' : '📅 Scarica per il calendario'}
+          />
         )}
 
         <div className="modal-actions">

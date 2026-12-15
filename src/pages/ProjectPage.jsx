@@ -2,6 +2,8 @@
 import { useState } from 'react'
 import { PRIORITIES } from '../areas.js'
 import { formatShort, todayISO } from '../dates.js'
+import { taskAsReminderItem } from '../reminders.js'
+import ReminderButton from '../components/ReminderButton.jsx'
 
 // Order: tasks to do first, then by due date (no date last), then high priority first.
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
@@ -115,6 +117,9 @@ export default function ProjectPage({ project, area, tasks, actions, onBack }) {
                     </span>
                   </span>
                 </label>
+                {task.dueDate && !task.done && (
+                  <ReminderButton item={taskAsReminderItem(task)} areaName={area.name} />
+                )}
                 <button
                   className="delete"
                   aria-label="Elimina compito"
