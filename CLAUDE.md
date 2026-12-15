@@ -17,8 +17,12 @@
 
 ## Roadmap
 1. ✅ Skeleton: 3 areas, projects, tasks (local storage)
-2. Publish on GitHub Pages + installable on phone (PWA)
+2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/routine/
 3. Sync with Firebase + login
 4. "Oggi" dashboard (everything due today)
 5. Area extras: milestones (life projects), time logging (hobbies), weekly view (work)
 6. Polish: icons, dark mode
+
+## Publishing
+- `.github/workflows/deploy.yml` builds and publishes to GitHub Pages on every push to `main`.
+- PWA files live in `public/` (manifest, icons, `sw.js` network-first service worker). Bump `CACHE` in `sw.js` if caching ever needs a reset.
