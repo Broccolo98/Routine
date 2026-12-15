@@ -2,6 +2,7 @@
 // "screen" remembers where we are:
 //   { name: 'calendar' }                   → the general calendar (start screen)
 //   { name: 'trackers' }                   → all counters
+//   { name: 'stats' }                      → statistics and charts
 //   { name: 'area', areaId: '...' }        → one sphere: its counters and projects
 //   { name: 'project', projectId: '...' }  → tasks of one project
 //   { name: 'tracker', trackerId: '...' }  → one counter with its history
@@ -17,6 +18,7 @@ import ProjectPage from './pages/ProjectPage.jsx'
 import CalendarPage from './pages/CalendarPage.jsx'
 import TrackersPage from './pages/TrackersPage.jsx'
 import TrackerPage from './pages/TrackerPage.jsx'
+import StatsPage from './pages/StatsPage.jsx'
 
 export default function App() {
   const [data, actions] = useData()
@@ -70,6 +72,9 @@ export default function App() {
   function renderPage() {
     if (view === 'calendar') {
       return <CalendarPage data={data} actions={actions} onOpenProject={openProject} />
+    }
+    if (view === 'stats') {
+      return <StatsPage data={data} />
     }
     if (view === 'trackers') {
       return (
@@ -141,7 +146,7 @@ export default function App() {
         areas={data.areas}
         projects={data.projects}
         tasks={data.tasks}
-        currentAreaId={['calendar', 'trackers'].includes(view) ? null : area?.id}
+        currentAreaId={['calendar', 'trackers', 'stats'].includes(view) ? null : area?.id}
         currentView={view}
         running={running}
         now={now}
@@ -149,6 +154,7 @@ export default function App() {
         onSelect={openArea}
         onOpenCalendar={() => go({ name: 'calendar' })}
         onOpenTrackers={() => go({ name: 'trackers' })}
+        onOpenStats={() => go({ name: 'stats' })}
         onOpenTracker={openTracker}
         onAddArea={() => {
           setAreaForm('new')

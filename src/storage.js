@@ -107,7 +107,10 @@ export function useData() {
     toggleTask(taskId) {
       setData((d) => ({
         ...d,
-        tasks: d.tasks.map((t) => (t.id === taskId ? { ...t, done: !t.done } : t)),
+        // completedAt remembers WHEN a task was ticked (for the weekly chart).
+        tasks: d.tasks.map((t) =>
+          t.id === taskId ? { ...t, done: !t.done, completedAt: t.done ? null : Date.now() } : t,
+        ),
       }))
     },
     deleteTask(taskId) {

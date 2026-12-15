@@ -18,6 +18,7 @@
 - Date helpers in `src/dates.js` (dates stored as "YYYY-MM-DD" text). Reminders (`src/reminders.js`, 🔔 `ReminderButton`): on Apple devices opens `shortcuts://run-shortcut?name=Routine Promemoria&input=text&text={"titolo","quando":"YYYY-MM-DD HH:MM","note"}`; the owner's shortcut creates an Apple Reminders item with an alert (this is how they get notifications now). Other devices download an `.ics` (`src/ics.js`). The iOS data:-URL .ics approach did NOT work on the owner's iPhone (Safari) — don't reintroduce it.
 - The calendar (`src/pages/CalendarPage.jsx`) is the start screen.
 - Counters: `trackers: {id, areaId, name, icon, unit (hours|count|money), goal (base unit)|null, goalPeriod (week|month), timerStart (timestamp)|null, createdAt}`, `entries: {id, trackerId, date, value, note, createdAt}`. Values are integers in a base unit: hours→minutes, count→times, money→euro cents. Logic in `src/trackers.js`; weeks start on Monday.
+- Statistics page `src/pages/StatsPage.jsx`; charts are hand-made SVG (`src/components/charts/ColumnChart.jsx`, no chart library), following the dataviz rules: thin columns, dashed goal line, tap tooltip, table view. Tasks store `completedAt` (set when ticked) for the weekly chart.
 - The stopwatch stores only `timerStart`, so it survives closing the app; stopping records an entry dated on the start day.
 
 ## Roadmap
@@ -26,7 +27,7 @@
 2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/Routine/
    - ✅ Phase A: calendar + events (with "add to phone calendar" .ics export)
    - ✅ Phase B: counters/trackers + history + start/stop timer. Units wanted: hours (ore di lavoro), workouts/times (volte), money (€)
-   - Phase C: charts (completion per sphere, tasks per week, tracker totals vs goal)
+   - ✅ Phase C: charts (completion per sphere, tasks per week, tracker totals vs goal)
 3. Sync with Firebase + login
    - Then: import the owner's existing commitments (they paste them in chat) + real push notifications
    - Owner uses an **iPhone**: web push only works for the PWA installed on the home screen (iOS 16.4+) and needs a server.

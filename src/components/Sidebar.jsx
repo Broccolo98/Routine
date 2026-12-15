@@ -5,7 +5,7 @@ import { formatStopwatch } from '../trackers.js'
 // when you tap ☰ (the "open" prop) and closes when you tap outside it.
 export default function Sidebar({
   areas, tasks, projects, currentAreaId, currentView, running, now, open,
-  onSelect, onOpenCalendar, onOpenTrackers, onOpenTracker, onAddArea, onClose,
+  onSelect, onOpenCalendar, onOpenTrackers, onOpenStats, onOpenTracker, onAddArea, onClose,
 }) {
   // Number of unfinished tasks in an area, shown next to its name.
   function openTaskCount(areaId) {
@@ -35,6 +35,13 @@ export default function Sidebar({
           >
             <span className="side-icon">⏱️</span>
             <span className="side-name">Contatori</span>
+          </button>
+          <button
+            className={currentView === 'stats' ? 'side-item active' : 'side-item'}
+            onClick={onOpenStats}
+          >
+            <span className="side-icon">📊</span>
+            <span className="side-name">Statistiche</span>
           </button>
           {running.map((t) => (
             <button key={t.id} className="side-item side-timer" onClick={() => onOpenTracker(t.id)}>
