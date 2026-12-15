@@ -17,13 +17,15 @@
 - Data model: `areas: {id, name, icon, color, createdAt}`, `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`, `events: {id, title, date, startTime (HH:MM|null = all day), endTime, areaId|null, notes, reminder (minutes before start; negative = after midnight for all-day)|null, createdAt}`.
 - Date helpers in `src/dates.js` (dates stored as "YYYY-MM-DD" text). `.ics` export in `src/ics.js` (iOS: opens a data: URL so Safari offers "Aggiungi al calendario").
 - The calendar (`src/pages/CalendarPage.jsx`) is the start screen.
+- Counters: `trackers: {id, areaId, name, icon, unit (hours|count|money), goal (base unit)|null, goalPeriod (week|month), timerStart (timestamp)|null, createdAt}`, `entries: {id, trackerId, date, value, note, createdAt}`. Values are integers in a base unit: hours→minutes, count→times, money→euro cents. Logic in `src/trackers.js`; weeks start on Monday.
+- The stopwatch stores only `timerStart`, so it survives closing the app; stopping records an entry dated on the start day.
 
 ## Roadmap
 1. ✅ Skeleton: 3 areas, projects, tasks (local storage)
    - ✅ Green theme, side menu, custom life areas
 2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/Routine/
    - ✅ Phase A: calendar + events (with "add to phone calendar" .ics export)
-   - Phase B: counters/trackers + history + start/stop timer. Units wanted: hours (ore di lavoro), workouts/times (volte), money (€)
+   - ✅ Phase B: counters/trackers + history + start/stop timer. Units wanted: hours (ore di lavoro), workouts/times (volte), money (€)
    - Phase C: charts (completion per sphere, tasks per week, tracker totals vs goal)
 3. Sync with Firebase + login
    - Then: import the owner's existing commitments (they paste them in chat) + real push notifications

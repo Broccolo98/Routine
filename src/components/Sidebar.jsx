@@ -1,8 +1,11 @@
+import { formatStopwatch } from '../trackers.js'
+
 // The side menu with the list of life areas ("sfere").
 // On a computer it is always visible; on a phone it slides in from the left
 // when you tap ☰ (the "open" prop) and closes when you tap outside it.
 export default function Sidebar({
-  areas, tasks, projects, currentAreaId, currentView, open, onSelect, onOpenCalendar, onAddArea, onClose,
+  areas, tasks, projects, currentAreaId, currentView, running, now, open,
+  onSelect, onOpenCalendar, onOpenTrackers, onOpenTracker, onAddArea, onClose,
 }) {
   // Number of unfinished tasks in an area, shown next to its name.
   function openTaskCount(areaId) {
@@ -26,6 +29,20 @@ export default function Sidebar({
             <span className="side-icon">📅</span>
             <span className="side-name">Calendario</span>
           </button>
+          <button
+            className={currentView === 'trackers' ? 'side-item active' : 'side-item'}
+            onClick={onOpenTrackers}
+          >
+            <span className="side-icon">⏱️</span>
+            <span className="side-name">Contatori</span>
+          </button>
+          {running.map((t) => (
+            <button key={t.id} className="side-item side-timer" onClick={() => onOpenTracker(t.id)}>
+              <span className="side-icon">🔴</span>
+              <span className="side-name">{t.name}</span>
+              <span className="side-count">{formatStopwatch(now - t.timerStart)}</span>
+            </button>
+          ))}
         </nav>
         <p className="sidebar-heading">Le tue sfere</p>
         <nav>
