@@ -443,3 +443,52 @@ input:focus, select:focus { outline: 2px solid var(--green-600); outline-offset:
 .chart-subtitle { margin: 0 0 4px; }
 .chart-filter { margin-bottom: 10px; }
 .chip.active { background: var(--green-700); border-color: var(--green-700); color: white; }
+
+/* ---------- Login & loading ---------- */
+.splash, .login {
+  min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px; text-align: center; color: var(--muted);
+}
+.splash img { width: 72px; height: 72px; }
+.login { background: linear-gradient(160deg, var(--green-900), var(--green-700)); }
+.login-card {
+  width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
+  padding: 28px 22px; border-radius: 24px; background: white; color: var(--text);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.25);
+}
+.login-logo { width: 64px; height: 64px; margin: 0 auto; }
+.login-card h1 { margin: 0; font-size: 1.8rem; }
+.login-subtitle { margin: 0 0 8px; color: var(--muted); }
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 13px; border: 1px solid var(--border); border-radius: 12px;
+  background: white; font-weight: 600; cursor: pointer;
+}
+.google-g { font-weight: 800; color: #4285f4; font-size: 1.15rem; }
+.login-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.85rem; }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.login-form { display: flex; flex-direction: column; gap: 10px; }
+.login-form input {
+  padding: 13px; border: 1px solid var(--border); border-radius: 12px; font-size: 16px;
+}
+.login-info { margin: 0; color: var(--green-700); font-size: 0.9rem; }
+.login-links { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+/* Account in the side menu */
+.side-account {
+  margin-top: auto; padding: 14px 8px 0; border-top: 1px solid rgb(255 255 255 / 0.15);
+  display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: #bbf7d0;
+}
+.side-email { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.side-signout {
+  padding: 6px 12px; border: 1px solid rgb(255 255 255 / 0.3); border-radius: 999px;
+  background: none; color: white; font-size: 0.8rem; cursor: pointer;
+}
+
+/* Offer to upload this device's older data */
+.merge-banner {
+  margin-bottom: 16px; padding: 14px; border-radius: 14px;
+  background: #fffbeb; border: 1px solid #fcd34d;
+}
+.merge-banner p { margin: 0 0 10px; }
+.merge-actions { display: flex; gap: 8px; justify-content: flex-end; }

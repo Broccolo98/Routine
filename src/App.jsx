@@ -7,7 +7,11 @@
 //   { name: 'project', projectId: '...' }  → tasks of one project
 //   { name: 'tracker', trackerId: '...' }  → one counter with its history
 import { useState } from 'react'
+import { signOut } from 'firebase/auth'
 import { useData } from './storage.js'
+import { cloud } from './firebase.js'
+import { useAuth } from './useAuth.js'
+import LoginPage from './pages/LoginPage.jsx'
 import { useNow } from './useNow.js'
 import { formatStopwatch } from './trackers.js'
 import Sidebar from './components/Sidebar.jsx'
@@ -20,8 +24,27 @@ import TrackersPage from './pages/TrackersPage.jsx'
 import TrackerPage from './pages/TrackerPage.jsx'
 import StatsPage from './pages/StatsPage.jsx'
 
+// Decides what to show: the app directly (no Firebase yet), or the login first.
 export default function App() {
-  const [data, actions] = useData()
+  const user = useAuth()
+  if (!cloud) return <MainApp user={null} />
+  if (user === undefined) return <Splash />
+  if (user === null) return <LoginPage />
+  // "key": a different account gets a completely fresh app.
+  return <MainApp key={user.uid} user={user} />
+}
+
+function Splash({ text = 'Caricamento…' }) {
+  return (
+    <div className="splash">
+      <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+      <p>{text}</p>
+    </div>
+  )
+}
+
+function MainApp({ user }) {
+  const { data, actions, status, localToMerge, mergeLocal, ignoreLocal } = useData(user)
   const [screen, setScreen] = useState({ name: 'calendar' })
   const [menuOpen, setMenuOpen] = useState(false) // side menu on phones
   // Pop-up forms: null = closed, 'new' (or { areaId } for counters) = creating, or the item being edited.
@@ -140,6 +163,18 @@ export default function App() {
     )
   }
 
+  if (status === 'loading') return <Splash text="Carico i tuoi dati…" />
+  if (status === 'error') {
+    return (
+      <div className="splash">
+        <p>Non riesco a caricare i dati. Al primo accesso serve internet.</p>
+        <button className="btn-primary" onClick={() => location.reload()}>
+          Riprova
+        </button>
+      </div>
+    )
+  }
+
   return (
     <div className="app">
       <Sidebar
@@ -161,6 +196,8 @@ export default function App() {
           setMenuOpen(false)
         }}
         onClose={() => setMenuOpen(false)}
+        userEmail={user?.email}
+        onSignOut={() => confirm('Vuoi uscire dal tuo account?') && signOut(cloud.auth)}
       />
 
       <div className="main">
@@ -177,7 +214,24 @@ export default function App() {
           )}
         </header>
 
-        <main className="content">{renderPage()}</main>
+        <main className="content">
+          {localToMerge && (
+            <div className="merge-banner">
+              <p>
+                Su questo dispositivo ci sono dati salvati prima dell'accesso. Vuoi aggiungerli al tuo account?
+              </p>
+              <div className="merge-actions">
+                <button className="btn-secondary" onClick={ignoreLocal}>
+                  No, ignora
+                </button>
+                <button className="btn-primary" onClick={mergeLocal}>
+                  Sì, aggiungili
+                </button>
+              </div>
+            </div>
+          )}
+          {renderPage()}
+        </main>
       </div>
 
       {areaForm && (

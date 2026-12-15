@@ -6,6 +6,7 @@ import { formatStopwatch } from '../trackers.js'
 export default function Sidebar({
   areas, tasks, projects, currentAreaId, currentView, running, now, open,
   onSelect, onOpenCalendar, onOpenTrackers, onOpenStats, onOpenTracker, onAddArea, onClose,
+  userEmail, onSignOut,
 }) {
   // Number of unfinished tasks in an area, shown next to its name.
   function openTaskCount(areaId) {
@@ -72,6 +73,14 @@ export default function Sidebar({
         <button className="side-add" onClick={onAddArea}>
           + Nuova sfera
         </button>
+        {userEmail && (
+          <div className="side-account">
+            <span className="side-email">{userEmail}</span>
+            <button className="side-signout" onClick={onSignOut}>
+              Esci
+            </button>
+          </div>
+        )}
       </aside>
     </>
   )
