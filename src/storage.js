@@ -1,5 +1,5 @@
 // All app data lives here, in one object:
-//   { areas: [...], projects: [...], tasks: [...] }
+//   { areas: [...], projects: [...], tasks: [...], events: [...] }
 // For now it is saved in the browser's "localStorage" (a small storage space
 // on this device). In Step 3 we will replace this with Firebase so data syncs
 // between phone and computer, and the rest of the app will not need to change.
@@ -9,7 +9,7 @@ import { DEFAULT_AREAS } from './areas.js'
 const STORAGE_KEY = 'routine-data-v1'
 
 function emptyData() {
-  return { areas: DEFAULT_AREAS.map((a) => ({ ...a, createdAt: Date.now() })), projects: [], tasks: [] }
+  return { areas: DEFAULT_AREAS.map((a) => ({ ...a, createdAt: Date.now() })), projects: [], tasks: [], events: [] }
 }
 
 function load() {
@@ -25,7 +25,7 @@ function load() {
   }
 }
 
-// Creates a random unique id for each new area, project or task.
+// Creates a random unique id for each new item.
 function newId() {
   return crypto.randomUUID()
 }
@@ -57,9 +57,11 @@ export function useData() {
     },
     deleteArea(areaId) {
       // Deleting an area also deletes its projects and their tasks.
+      // Its calendar events are kept, without an area.
       setData((d) => {
         const projectIds = new Set(d.projects.filter((p) => p.areaId === areaId).map((p) => p.id))
         return {
+          events: d.events.map((e) => (e.areaId === areaId ? { ...e, areaId: null } : e)),
           areas: d.areas.filter((a) => a.id !== areaId),
           projects: d.projects.filter((p) => p.areaId !== areaId),
           tasks: d.tasks.filter((t) => !projectIds.has(t.projectId)),
@@ -105,6 +107,20 @@ export function useData() {
     },
     deleteTask(taskId) {
       setData((d) => ({ ...d, tasks: d.tasks.filter((t) => t.id !== taskId) }))
+    },
+
+    // --- Calendar events ("impegni") ---
+    // An event: { id, title, date "YYYY-MM-DD", startTime "HH:MM" or null (= all day),
+    //   endTime "HH:MM" or null, areaId or null, notes, reminder (minutes before) or null }
+    addEvent(values) {
+      const event = { id: newId(), createdAt: Date.now(), ...values }
+      setData((d) => ({ ...d, events: [...d.events, event] }))
+    },
+    updateEvent(eventId, changes) {
+      setData((d) => ({ ...d, events: updateById(d.events, eventId, changes) }))
+    },
+    deleteEvent(eventId) {
+      setData((d) => ({ ...d, events: d.events.filter((e) => e.id !== eventId) }))
     },
   }
 

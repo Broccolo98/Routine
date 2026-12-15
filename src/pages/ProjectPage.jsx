@@ -1,20 +1,7 @@
 // Screen showing the tasks of one project, with a form to add tasks.
 import { useState } from 'react'
 import { PRIORITIES } from '../areas.js'
-
-// Turns "2026-12-13" into "13 dic" (Italian date format).
-function formatDate(isoDate) {
-  return new Date(isoDate + 'T00:00').toLocaleDateString('it-IT', {
-    day: 'numeric',
-    month: 'short',
-  })
-}
-
-function todayISO() {
-  const d = new Date()
-  d.setMinutes(d.getMinutes() - d.getTimezoneOffset())
-  return d.toISOString().slice(0, 10)
-}
+import { formatShort, todayISO } from '../dates.js'
 
 // Order: tasks to do first, then by due date (no date last), then high priority first.
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 }
@@ -121,7 +108,7 @@ export default function ProjectPage({ project, area, tasks, actions, onBack }) {
                       </span>
                       {task.dueDate && (
                         <span className={overdue ? 'due overdue' : 'due'}>
-                          {task.dueDate === today ? 'Oggi' : formatDate(task.dueDate)}
+                          {task.dueDate === today ? 'Oggi' : formatShort(task.dueDate)}
                           {overdue && ' · in ritardo'}
                         </span>
                       )}

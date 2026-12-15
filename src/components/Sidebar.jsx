@@ -1,7 +1,9 @@
 // The side menu with the list of life areas ("sfere").
 // On a computer it is always visible; on a phone it slides in from the left
 // when you tap ☰ (the "open" prop) and closes when you tap outside it.
-export default function Sidebar({ areas, tasks, projects, currentAreaId, open, onSelect, onAddArea, onClose }) {
+export default function Sidebar({
+  areas, tasks, projects, currentAreaId, currentView, open, onSelect, onOpenCalendar, onAddArea, onClose,
+}) {
   // Number of unfinished tasks in an area, shown next to its name.
   function openTaskCount(areaId) {
     const projectIds = new Set(projects.filter((p) => p.areaId === areaId).map((p) => p.id))
@@ -16,6 +18,15 @@ export default function Sidebar({ areas, tasks, projects, currentAreaId, open, o
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
           Routine
         </div>
+        <nav className="side-views">
+          <button
+            className={currentView === 'calendar' ? 'side-item active' : 'side-item'}
+            onClick={onOpenCalendar}
+          >
+            <span className="side-icon">📅</span>
+            <span className="side-name">Calendario</span>
+          </button>
+        </nav>
         <p className="sidebar-heading">Le tue sfere</p>
         <nav>
           {areas.map((area) => {

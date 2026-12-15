@@ -14,13 +14,20 @@
 - React + Vite. Run locally with `npm install` then `npm run dev`; `npm run build` makes the `dist/` folder.
 - Data: `src/storage.js` (`useData` hook). Currently localStorage; will move to Firebase (Firestore + Google login) for phone/computer sync.
 - Areas ("sfere") are user data: the user can add, edit and delete them. `src/areas.js` holds the starting areas (Lavoro, Progetti di vita, Hobby, ids work/life/hobby) and the icon/color choices.
-- Data model: `areas: {id, name, icon, color, createdAt}`, `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`.
+- Data model: `areas: {id, name, icon, color, createdAt}`, `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`, `events: {id, title, date, startTime (HH:MM|null = all day), endTime, areaId|null, notes, reminder (minutes before start; negative = after midnight for all-day)|null, createdAt}`.
+- Date helpers in `src/dates.js` (dates stored as "YYYY-MM-DD" text). `.ics` export in `src/ics.js` (iOS: opens a data: URL so Safari offers "Aggiungi al calendario").
+- The calendar (`src/pages/CalendarPage.jsx`) is the start screen.
 
 ## Roadmap
 1. ✅ Skeleton: 3 areas, projects, tasks (local storage)
    - ✅ Green theme, side menu, custom life areas
 2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/Routine/
+   - ✅ Phase A: calendar + events (with "add to phone calendar" .ics export)
+   - Phase B: counters/trackers + history + start/stop timer. Units wanted: hours (ore di lavoro), workouts/times (volte), money (€)
+   - Phase C: charts (completion per sphere, tasks per week, tracker totals vs goal)
 3. Sync with Firebase + login
+   - Then: import the owner's existing commitments (they paste them in chat) + real push notifications
+   - Owner uses an **iPhone**: web push only works for the PWA installed on the home screen (iOS 16.4+) and needs a server.
 4. "Oggi" dashboard (everything due today)
 5. Area extras: milestones (life projects), time logging (hobbies), weekly view (work)
 6. Polish: icons, dark mode
