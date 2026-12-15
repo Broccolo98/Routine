@@ -17,7 +17,7 @@
 
 ## Roadmap
 1. ✅ Skeleton: 3 areas, projects, tasks (local storage)
-2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/routine/
+2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/Routine/
 3. Sync with Firebase + login
 4. "Oggi" dashboard (everything due today)
 5. Area extras: milestones (life projects), time logging (hobbies), weekly view (work)
