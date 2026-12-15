@@ -1,16 +1,14 @@
 // Screen showing all projects of one area (e.g. "Lavoro"),
 // with a form to create a new project.
 import { useState } from 'react'
-import { getArea } from '../areas.js'
 
-export default function AreaPage({ areaId, projects, tasks, actions, onOpenProject }) {
-  const area = getArea(areaId)
+export default function AreaPage({ area, projects, tasks, actions, onOpenProject, onEditArea, onDeleteArea }) {
   const [name, setName] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault() // stop the browser from reloading the page
     if (!name.trim()) return
-    actions.addProject(areaId, name.trim())
+    actions.addProject(area.id, name.trim())
     setName('')
   }
 
@@ -18,8 +16,16 @@ export default function AreaPage({ areaId, projects, tasks, actions, onOpenProje
     <div style={{ '--area-color': area.color }}>
       <header className="page-header">
         <h1>
-          {area.icon} {area.label}
+          {area.icon} {area.name}
         </h1>
+        <div className="header-actions">
+          <button className="link" onClick={onEditArea}>
+            Modifica sfera
+          </button>
+          <button className="link danger" onClick={onDeleteArea}>
+            Elimina
+          </button>
+        </div>
       </header>
 
       <form className="add-form" onSubmit={handleSubmit}>

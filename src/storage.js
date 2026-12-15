@@ -1,25 +1,38 @@
 // All app data lives here, in one object:
-//   { projects: [...], tasks: [...] }
+//   { areas: [...], projects: [...], tasks: [...] }
 // For now it is saved in the browser's "localStorage" (a small storage space
 // on this device). In Step 3 we will replace this with Firebase so data syncs
 // between phone and computer, and the rest of the app will not need to change.
 import { useEffect, useState } from 'react'
+import { DEFAULT_AREAS } from './areas.js'
 
 const STORAGE_KEY = 'routine-data-v1'
-const EMPTY_DATA = { projects: [], tasks: [] }
+
+function emptyData() {
+  return { areas: DEFAULT_AREAS.map((a) => ({ ...a, createdAt: Date.now() })), projects: [], tasks: [] }
+}
 
 function load() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    return saved ? { ...EMPTY_DATA, ...JSON.parse(saved) } : EMPTY_DATA
+    if (!saved) return emptyData()
+    const data = JSON.parse(saved)
+    // Data saved before areas were customizable has no "areas" list:
+    // give it the starting areas, so existing projects keep their place.
+    return { ...emptyData(), ...data }
   } catch {
-    return EMPTY_DATA
+    return emptyData()
   }
 }
 
-// Creates a random unique id for each new project or task.
+// Creates a random unique id for each new area, project or task.
 function newId() {
   return crypto.randomUUID()
+}
+
+// Replaces the item with this id by a changed copy.
+function updateById(list, id, changes) {
+  return list.map((item) => (item.id === id ? { ...item, ...changes } : item))
 }
 
 // A React "hook": a reusable piece of logic that components can use.
@@ -33,23 +46,45 @@ export function useData() {
   }, [data])
 
   const actions = {
+    // --- Areas ---
+    addArea({ name, icon, color }) {
+      const area = { id: newId(), name, icon, color, createdAt: Date.now() }
+      setData((d) => ({ ...d, areas: [...d.areas, area] }))
+      return area.id
+    },
+    updateArea(areaId, changes) {
+      setData((d) => ({ ...d, areas: updateById(d.areas, areaId, changes) }))
+    },
+    deleteArea(areaId) {
+      // Deleting an area also deletes its projects and their tasks.
+      setData((d) => {
+        const projectIds = new Set(d.projects.filter((p) => p.areaId === areaId).map((p) => p.id))
+        return {
+          areas: d.areas.filter((a) => a.id !== areaId),
+          projects: d.projects.filter((p) => p.areaId !== areaId),
+          tasks: d.tasks.filter((t) => !projectIds.has(t.projectId)),
+        }
+      })
+    },
+
+    // --- Projects ---
     addProject(areaId, name) {
       const project = { id: newId(), areaId, name, createdAt: Date.now() }
       setData((d) => ({ ...d, projects: [...d.projects, project] }))
     },
     renameProject(projectId, name) {
-      setData((d) => ({
-        ...d,
-        projects: d.projects.map((p) => (p.id === projectId ? { ...p, name } : p)),
-      }))
+      setData((d) => ({ ...d, projects: updateById(d.projects, projectId, { name }) }))
     },
     deleteProject(projectId) {
       // Deleting a project also deletes its tasks.
       setData((d) => ({
+        ...d,
         projects: d.projects.filter((p) => p.id !== projectId),
         tasks: d.tasks.filter((t) => t.projectId !== projectId),
       }))
     },
+
+    // --- Tasks ---
     addTask(projectId, { title, dueDate, priority }) {
       const task = {
         id: newId(),

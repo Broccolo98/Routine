@@ -1,0 +1,43 @@
+// The side menu with the list of life areas ("sfere").
+// On a computer it is always visible; on a phone it slides in from the left
+// when you tap ☰ (the "open" prop) and closes when you tap outside it.
+export default function Sidebar({ areas, tasks, projects, currentAreaId, open, onSelect, onAddArea, onClose }) {
+  // Number of unfinished tasks in an area, shown next to its name.
+  function openTaskCount(areaId) {
+    const projectIds = new Set(projects.filter((p) => p.areaId === areaId).map((p) => p.id))
+    return tasks.filter((t) => !t.done && projectIds.has(t.projectId)).length
+  }
+
+  return (
+    <>
+      <div className={open ? 'backdrop show' : 'backdrop'} onClick={onClose} />
+      <aside className={open ? 'sidebar open' : 'sidebar'}>
+        <div className="sidebar-brand">
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
+          Routine
+        </div>
+        <p className="sidebar-heading">Le tue sfere</p>
+        <nav>
+          {areas.map((area) => {
+            const count = openTaskCount(area.id)
+            return (
+              <button
+                key={area.id}
+                className={area.id === currentAreaId ? 'side-item active' : 'side-item'}
+                onClick={() => onSelect(area.id)}
+              >
+                <span className="side-dot" style={{ background: area.color }} />
+                <span className="side-icon">{area.icon}</span>
+                <span className="side-name">{area.name}</span>
+                {count > 0 && <span className="side-count">{count}</span>}
+              </button>
+            )
+          })}
+        </nav>
+        <button className="side-add" onClick={onAddArea}>
+          + Nuova sfera
+        </button>
+      </aside>
+    </>
+  )
+}

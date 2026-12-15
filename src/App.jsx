@@ -1,47 +1,110 @@
-// The main component: decides which screen to show.
+// The main component: the side menu plus the current screen.
 // "screen" remembers where we are:
-//   { name: 'area', areaId: 'work' }       → list of projects in an area
+//   { name: 'area', areaId: '...' }        → list of projects in an area
 //   { name: 'project', projectId: '...' }  → tasks of one project
 import { useState } from 'react'
 import { useData } from './storage.js'
-import BottomNav from './components/BottomNav.jsx'
+import Sidebar from './components/Sidebar.jsx'
+import AreaForm from './components/AreaForm.jsx'
 import AreaPage from './pages/AreaPage.jsx'
 import ProjectPage from './pages/ProjectPage.jsx'
 
 export default function App() {
   const [data, actions] = useData()
-  const [screen, setScreen] = useState({ name: 'area', areaId: 'work' })
+  const [screen, setScreen] = useState({ name: 'area', areaId: data.areas[0]?.id })
+  const [menuOpen, setMenuOpen] = useState(false) // side menu on phones
+  // The area form: null = closed, 'new' = creating, or the area being edited.
+  const [areaForm, setAreaForm] = useState(null)
 
   const project =
     screen.name === 'project' ? data.projects.find((p) => p.id === screen.projectId) : null
+  // If the area we were looking at was deleted, fall back to the first one.
+  const area =
+    data.areas.find((a) => a.id === (project ? project.areaId : screen.areaId)) ?? data.areas[0]
 
-  // The area highlighted in the bottom menu.
-  const currentAreaId = project ? project.areaId : screen.areaId
+  function openArea(areaId) {
+    setScreen({ name: 'area', areaId })
+    setMenuOpen(false)
+  }
+
+  function saveArea(values) {
+    if (areaForm === 'new') {
+      openArea(actions.addArea(values))
+    } else {
+      actions.updateArea(areaForm.id, values)
+    }
+    setAreaForm(null)
+  }
+
+  function deleteArea(target) {
+    const ok = confirm(
+      `Eliminare la sfera "${target.name}"? Verranno eliminati anche tutti i suoi progetti e compiti.`,
+    )
+    if (ok) actions.deleteArea(target.id)
+  }
 
   return (
     <div className="app">
-      <main className="content">
-        {project ? (
-          <ProjectPage
-            project={project}
-            tasks={data.tasks.filter((t) => t.projectId === project.id)}
-            actions={actions}
-            onBack={() => setScreen({ name: 'area', areaId: project.areaId })}
-          />
-        ) : (
-          <AreaPage
-            areaId={currentAreaId}
-            projects={data.projects.filter((p) => p.areaId === currentAreaId)}
-            tasks={data.tasks}
-            actions={actions}
-            onOpenProject={(id) => setScreen({ name: 'project', projectId: id })}
-          />
-        )}
-      </main>
-      <BottomNav
-        currentAreaId={currentAreaId}
-        onSelect={(areaId) => setScreen({ name: 'area', areaId })}
+      <Sidebar
+        areas={data.areas}
+        projects={data.projects}
+        tasks={data.tasks}
+        currentAreaId={area?.id}
+        open={menuOpen}
+        onSelect={openArea}
+        onAddArea={() => {
+          setAreaForm('new')
+          setMenuOpen(false)
+        }}
+        onClose={() => setMenuOpen(false)}
       />
+
+      <div className="main">
+        {/* Top bar, only visible on phones (see styles.css) */}
+        <header className="topbar">
+          <button className="menu-button" aria-label="Apri menu" onClick={() => setMenuOpen(true)}>
+            ☰
+          </button>
+          <span className="topbar-title">Routine</span>
+        </header>
+
+        <main className="content">
+          {!area ? (
+            <div className="empty">
+              <p>Non hai ancora nessuna sfera.</p>
+              <button className="btn-primary" onClick={() => setAreaForm('new')}>
+                + Crea la tua prima sfera
+              </button>
+            </div>
+          ) : project ? (
+            <ProjectPage
+              project={project}
+              area={area}
+              tasks={data.tasks.filter((t) => t.projectId === project.id)}
+              actions={actions}
+              onBack={() => openArea(project.areaId)}
+            />
+          ) : (
+            <AreaPage
+              area={area}
+              projects={data.projects.filter((p) => p.areaId === area.id)}
+              tasks={data.tasks}
+              actions={actions}
+              onOpenProject={(id) => setScreen({ name: 'project', projectId: id })}
+              onEditArea={() => setAreaForm(area)}
+              onDeleteArea={() => deleteArea(area)}
+            />
+          )}
+        </main>
+      </div>
+
+      {areaForm && (
+        <AreaForm
+          area={areaForm === 'new' ? null : areaForm}
+          onSave={saveArea}
+          onCancel={() => setAreaForm(null)}
+        />
+      )}
     </div>
   )
 }

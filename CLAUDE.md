@@ -8,15 +8,17 @@
 - Code, comments, file names: **English**.
 - Everything shown to the user in the app: **Italian**.
 - Phone-first design (mainly used on a phone, also on a computer).
+- Green theme (colors are CSS variables at the top of `src/styles.css`). Side menu: always visible on wide screens (≥900px), slide-in with ☰ on phones.
 
 ## Tech
 - React + Vite. Run locally with `npm install` then `npm run dev`; `npm run build` makes the `dist/` folder.
 - Data: `src/storage.js` (`useData` hook). Currently localStorage; will move to Firebase (Firestore + Google login) for phone/computer sync.
-- Areas (Lavoro, Progetti di vita, Hobby) are defined in `src/areas.js`.
-- Data model: `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`.
+- Areas ("sfere") are user data: the user can add, edit and delete them. `src/areas.js` holds the starting areas (Lavoro, Progetti di vita, Hobby, ids work/life/hobby) and the icon/color choices.
+- Data model: `areas: {id, name, icon, color, createdAt}`, `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`.
 
 ## Roadmap
 1. ✅ Skeleton: 3 areas, projects, tasks (local storage)
+   - ✅ Green theme, side menu, custom life areas
 2. ✅ Publish on GitHub Pages + installable on phone (PWA) — https://broccolo98.github.io/Routine/
 3. Sync with Firebase + login
 4. "Oggi" dashboard (everything due today)

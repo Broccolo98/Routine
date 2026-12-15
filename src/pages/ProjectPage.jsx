@@ -1,6 +1,6 @@
 // Screen showing the tasks of one project, with a form to add tasks.
 import { useState } from 'react'
-import { getArea, PRIORITIES } from '../areas.js'
+import { PRIORITIES } from '../areas.js'
 
 // Turns "2026-12-13" into "13 dic" (Italian date format).
 function formatDate(isoDate) {
@@ -28,8 +28,7 @@ function sortTasks(a, b) {
   return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority]
 }
 
-export default function ProjectPage({ project, tasks, actions, onBack }) {
-  const area = getArea(project.areaId)
+export default function ProjectPage({ project, area, tasks, actions, onBack }) {
   const [title, setTitle] = useState('')
   const [dueDate, setDueDate] = useState('')
   const [priority, setPriority] = useState('medium')
@@ -60,7 +59,7 @@ export default function ProjectPage({ project, tasks, actions, onBack }) {
     <div style={{ '--area-color': area.color }}>
       <header className="page-header">
         <button className="back" onClick={onBack}>
-          ‹ {area.label}
+          ‹ {area.icon} {area.name}
         </button>
         <h1>{project.name}</h1>
         <div className="header-actions">
