@@ -13,7 +13,7 @@
 ## Tech
 - React + Vite. Run locally with `npm install` then `npm run dev`; `npm run build` makes the `dist/` folder.
 - Data: `src/storage.js` (`useData(user)` hook). With login: Firestore at `users/{uid}/{list}/{itemId}` (lists: areas, projects, tasks, events, trackers, entries) + `users/{uid}` doc `{initialized}`. Actions are pure updaters; `change()` shows the result at once and writes only the diff (object identity) in batches; `onSnapshot` per list brings remote changes. Persistent local cache = offline support. First login uploads the device's localStorage data; later logins on a device with own local data show a merge banner. Without Firebase config it falls back to localStorage.
-- Firebase: `src/firebase.js` (`firebaseConfig`, null until the owner sends it; `?emulator` in the URL uses local emulators for tests). Auth: Google popup + email/password (Google may fail in the iOS home-screen app). Security rules in `firestore.rules` (owner pasted the same in the console). Test with `firebase emulators:start --only auth,firestore --project demo-routine`.
+- Firebase: `src/firebase.js` (`firebaseConfig` of project `routine-2f88a`; email/password + Google enabled, `broccolo98.github.io` authorized; `?emulator` in the URL uses local emulators for tests). Auth: Google popup + email/password (Google may fail in the iOS home-screen app). Security rules in `firestore.rules` (owner pasted the same in the console). Test with `firebase emulators:start --only auth,firestore --project demo-routine`.
 - Areas ("sfere") are user data: the user can add, edit and delete them. `src/areas.js` holds the starting areas (Lavoro, Progetti di vita, Hobby, ids work/life/hobby) and the icon/color choices.
 - Data model: `areas: {id, name, icon, color, createdAt}`, `projects: {id, areaId, name, createdAt}`, `tasks: {id, projectId, title, dueDate (YYYY-MM-DD|null), priority (low|medium|high), done, createdAt}`, `events: {id, title, date, startTime (HH:MM|null = all day), endTime, areaId|null, notes, reminder (minutes before start; negative = after midnight for all-day)|null, createdAt}`.
 - Date helpers in `src/dates.js` (dates stored as "YYYY-MM-DD" text). Reminders (`src/reminders.js`, 🔔 `ReminderButton`): on Apple devices opens `shortcuts://run-shortcut?name=Routine Promemoria&input=text&text={"titolo","quando":"YYYY-MM-DD HH:MM","note"}`; the owner's shortcut creates an Apple Reminders item with an alert (this is how they get notifications now). Other devices download an `.ics` (`src/ics.js`). The iOS data:-URL .ics approach did NOT work on the owner's iPhone (Safari) — don't reintroduce it.
@@ -29,7 +29,7 @@
    - ✅ Phase A: calendar + events (with "add to phone calendar" .ics export)
    - ✅ Phase B: counters/trackers + history + start/stop timer. Units wanted: hours (ore di lavoro), workouts/times (volte), money (€)
    - ✅ Phase C: charts (completion per sphere, tasks per week, tracker totals vs goal)
-3. Sync with Firebase + login
+3. ✅ Sync with Firebase + login
    - Then: import the owner's existing commitments (they paste them in chat) + real push notifications
    - Owner uses an **iPhone**: web push only works for the PWA installed on the home screen (iOS 16.4+) and needs a server.
 4. "Oggi" dashboard (everything due today)

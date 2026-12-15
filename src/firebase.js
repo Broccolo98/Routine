@@ -13,9 +13,15 @@ import {
 } from 'firebase/firestore'
 import { connectAuthEmulator } from 'firebase/auth'
 
-// Filled in with the project's settings from the Firebase console.
-// While it is null the app works offline-only, saving on this device.
-const firebaseConfig = null
+// The project's settings, from the Firebase console (project "routine-2f88a").
+const firebaseConfig = {
+  apiKey: 'AIzaSyACUUbMe7E87gIuwCasUykk9qeHq3muR4Q',
+  authDomain: 'routine-2f88a.firebaseapp.com',
+  projectId: 'routine-2f88a',
+  storageBucket: 'routine-2f88a.firebasestorage.app',
+  messagingSenderId: '299488589484',
+  appId: '1:299488589484:web:d34d4e9c3098cf05365109',
+}
 
 // For automated tests: ?emulator in the address uses a local fake Firebase.
 const useEmulator = new URLSearchParams(location.search).has('emulator')
